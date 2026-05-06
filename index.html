@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="N-Queens Problem interactive visualizer — watch backtracking solve the puzzle step-by-step on a live chessboard. Supports n=1 to 9.">
+  <title>N-Queens Visualizer | Interactive Backtracking Algorithm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="src/styles/main.css">
+  <link rel="stylesheet" href="src/styles/animations.css">
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#hero" class="nav-logo">
+        <span class="logo-icon">♛</span>
+        <span class="logo-text">N-Queens</span>
+        <span class="logo-badge">Visualizer</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#problem"   class="nav-link" onclick="closeMenu()">Problem</a></li>
+        <li><a href="#solver"    class="nav-link" onclick="closeMenu()">Solver</a></li>
+        <li><a href="#solutions" class="nav-link" onclick="closeMenu()">Solutions</a></li>
+        <li><a href="#algorithm" class="nav-link" onclick="closeMenu()">Algorithm</a></li>
+        <li><a href="#stats"     class="nav-link" onclick="closeMenu()">Stats</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <span class="theme-icon">☀️</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-overlay" id="mobileOverlay" onclick="closeMenu()"></div>
+
+  <!-- ── HERO ── -->
+  <section class="hero" id="hero">
+    <div class="hero-bg">
+      <div class="floating-queens">
+        <span class="fq fq-1">♛</span>
+        <span class="fq fq-2">♛</span>
+        <span class="fq fq-3">♛</span>
+        <span class="fq fq-4">♛</span>
+        <span class="fq fq-5">♛</span>
+      </div>
+      <div class="grid-overlay"></div>
+    </div>
+    <div class="hero-content container">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Classic Algorithm Problem — Backtracking
+      </div>
+      <h1 class="hero-title">
+        The <span class="gradient-text">N-Queens</span><br>Problem
+      </h1>
+      <p class="hero-subtitle">
+        Place <strong>N queens</strong> on an N×N chessboard so no two queens
+        threaten each other. Watch the backtracking algorithm solve it live.
+      </p>
+      <div class="hero-meta">
+        <div class="meta-item">
+          <span class="meta-value">9</span>
+          <span class="meta-label">Max Board Size</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">
+          <span class="meta-value">352</span>
+          <span class="meta-label">Max Solutions (n=9)</span>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-item">
+          <span class="meta-value">O(N!)</span>
+          <span class="meta-label">Time Complexity</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#solver"  class="btn btn-primary"><span>▶ Start Solving</span><span class="btn-arrow">→</span></a>
+        <a href="#problem" class="btn btn-ghost">View Problem</a>
+      </div>
+    </div>
+    <div class="hero-scroll-indicator">
+      <div class="scroll-line"></div>
+      <span>Scroll to explore</span>
+    </div>
+  </section>
+
+  <!-- ── PROBLEM STATEMENT ── -->
+  <section class="section problem-section" id="problem">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-tag">Problem Statement</span>
+        <h2 class="section-title">Understanding the <span class="gradient-text">N-Queens</span> Puzzle</h2>
+        <p class="section-desc">Place N queens on an N×N board such that no two queens attack each other — horizontally, vertically, or diagonally.</p>
+      </div>
+
+      <div class="problem-grid">
+        <div class="problem-card animate-on-scroll">
+          <div class="card-icon">📋</div>
+          <h3>Problem Definition</h3>
+          <p>Given an integer <code>n</code>, return all distinct solutions. Each solution is an array of strings where:</p>
+          <ul class="definition-list">
+            <li><code class="queen-code">'Q'</code> — Queen</li>
+            <li><code class="empty-code">'#'</code> — Empty space</li>
+          </ul>
+        </div>
+        <div class="problem-card animate-on-scroll">
+          <div class="card-icon">⚔️</div>
+          <h3>Attack Rules</h3>
+          <p>A queen attacks any piece sharing the same:</p>
+          <ul class="rules-list">
+            <li><span class="rule-dot row-dot"></span> Row (horizontal)</li>
+            <li><span class="rule-dot col-dot"></span> Column (vertical)</li>
+            <li><span class="rule-dot diag-dot"></span> Both diagonals</li>
+          </ul>
+        </div>
+        <div class="problem-card animate-on-scroll">
+          <div class="card-icon">📏</div>
+          <h3>Constraints &amp; Output</h3>
+          <div class="constraint-badge">1 ≤ n ≤ 9</div>
+          <p>Return all solutions as string arrays plus the <strong>total count</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Examples -->
+      <div class="examples-section animate-on-scroll">
+        <h3 class="examples-title">📖 Examples</h3>
+        <div class="examples-grid">
+          <div class="example-card">
+            <div class="example-header">
+              <span class="example-label">Example 1</span>
+              <div class="example-io">
+                <span class="io-tag input-tag">Input: n = 4</span>
+                <span class="io-tag output-tag">Output: 2 solutions</span>
+              </div>
+            </div>
+            <div class="example-boards">
+              <div class="mini-board-container">
+                <div class="board-label">Solution 1</div>
+                <div id="example1a"></div>
+              </div>
+              <div class="mini-board-container">
+                <div class="board-label">Solution 2</div>
+                <div id="example1b"></div>
+              </div>
+            </div>
+          </div>
+          <div class="example-card">
+            <div class="example-header">
+              <span class="example-label">Example 2</span>
+              <div class="example-io">
+                <span class="io-tag input-tag">Input: n = 1</span>
+                <span class="io-tag output-tag">Output: 1 solution</span>
+              </div>
+            </div>
+            <div class="example-boards">
+              <div class="mini-board-container">
+                <div class="board-label">Solution 1</div>
+                <div id="example2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── INTERACTIVE SOLVER ── -->
+  <section class="section solver-section" id="solver">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-tag">Interactive Solver</span>
+        <h2 class="section-title">Watch Backtracking <span class="gradient-text">in Action</span></h2>
+        <p class="section-desc">Choose N, set speed, and watch the algorithm place and remove queens live.</p>
+      </div>
+      <div class="solver-layout">
+
+        <!-- Controls -->
+        <div class="controls-panel animate-on-scroll">
+          <div class="control-group">
+            <label class="control-label">Board Size (N)</label>
+            <div class="n-selector">
+              <div class="n-display" id="nDisplay">4</div>
+              <input type="range" id="nSlider" class="slider" min="1" max="9" value="4" step="1">
+              <div class="slider-labels"><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span></div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Animation Speed</label>
+            <div class="speed-buttons">
+              <button class="speed-btn" data-speed="slow">🐢 Slow</button>
+              <button class="speed-btn active" data-speed="normal">▶ Normal</button>
+              <button class="speed-btn" data-speed="fast">⚡ Fast</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label">Controls</label>
+            <div class="action-buttons">
+              <button class="btn btn-primary btn-full" id="solveBtn">
+                <span id="solveBtnText">▶ Solve</span>
+              </button>
+              <button class="btn btn-ghost btn-full" id="stepBtn" disabled>⏭ Step</button>
+              <button class="btn btn-ghost btn-full" id="resetBtn">↺ Reset</button>
+            </div>
+          </div>
+
+          <div class="status-panel" id="statusPanel">
+            <div class="status-row">
+              <span class="status-label">Solutions Found</span>
+              <span class="status-value" id="solutionCount">0</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Steps Taken</span>
+              <span class="status-value" id="stepCount">0</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Current Action</span>
+              <span class="status-value status-tag" id="stepType">—</span>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item"><div class="legend-color queen-color"></div><span>Queen Placed</span></div>
+            <div class="legend-item"><div class="legend-color conflict-color"></div><span>Conflict</span></div>
+            <div class="legend-item"><div class="legend-color removed-color"></div><span>Backtrack</span></div>
+            <div class="legend-item"><div class="legend-color solution-color"></div><span>Solution!</span></div>
+          </div>
+        </div>
+
+        <!-- Board -->
+        <div class="board-panel animate-on-scroll">
+          <div class="board-wrapper">
+            <div class="board-grid" id="mainBoard"></div>
+          </div>
+          <div class="board-message" id="boardMessage">
+            <span class="message-icon">♛</span>
+            <span id="messageText">Select N and click Solve to begin</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SOLUTIONS GALLERY ── -->
+  <section class="section solutions-section" id="solutions">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-tag">Solutions Gallery</span>
+        <h2 class="section-title">All <span class="gradient-text">Valid Configurations</span></h2>
+        <p class="section-desc">Every valid board layout populates here in real-time as the solver runs.</p>
+      </div>
+      <div class="gallery-meta animate-on-scroll" id="galleryMeta">
+        <div class="gallery-info">Run the solver to see all solutions here</div>
+      </div>
+      <div class="gallery-grid" id="solutionsGallery">
+        <div class="gallery-empty">
+          <span class="empty-icon">♛</span>
+          <p>Solutions will appear here after solving</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ALGORITHM ── -->
+  <section class="section algorithm-section" id="algorithm">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-tag">Algorithm</span>
+        <h2 class="section-title">Backtracking <span class="gradient-text">Deep Dive</span></h2>
+        <p class="section-desc">A depth-first search that tries placing a queen row-by-row and backtracks when a conflict is detected.</p>
+      </div>
+      <div class="algorithm-grid">
+        <div class="insight-cards animate-on-scroll">
+          <div class="insight-card">
+            <span class="insight-icon">🔄</span>
+            <h4>Row by Row</h4>
+            <p>Place exactly one queen per row — this eliminates horizontal conflicts automatically.</p>
+          </div>
+          <div class="insight-card">
+            <span class="insight-icon">🚫</span>
+            <h4>Three Conflict Sets</h4>
+            <p>Track columns, left-diagonals (row−col) and right-diagonals (row+col) using Sets for O(1) lookup.</p>
+          </div>
+          <div class="insight-card">
+            <span class="insight-icon">⬅️</span>
+            <h4>Backtrack</h4>
+            <p>When no valid column exists, undo the last placement and try the next column.</p>
+          </div>
+          <div class="insight-card">
+            <span class="insight-icon">✅</span>
+            <h4>Base Case</h4>
+            <p>When all N rows have queens, a valid solution is recorded and added to the output.</p>
+          </div>
+        </div>
+
+        <div class="pseudocode-card animate-on-scroll">
+          <div class="code-header">
+            <span class="code-lang">Pseudocode</span>
+            <span class="code-dots"><span></span><span></span><span></span></span>
+          </div>
+          <pre class="code-block"><code>function solveNQueens(n):
+  solutions = []
+  board = n × n grid of '#'
+
+  function backtrack(row, cols, diag1, diag2):
+    <span class="code-comment">// Base case: all N queens placed</span>
+    if row == n:
+      solutions.push(board as string array)
+      return
+
+    for col in 0 to n-1:
+      <span class="code-comment">// Skip conflicting positions</span>
+      if col ∈ cols OR (row−col) ∈ diag1 OR (row+col) ∈ diag2:
+        continue
+
+      <span class="code-comment">// Place queen & recurse</span>
+      board[row][col] = 'Q'
+      cols.add(col); diag1.add(row−col); diag2.add(row+col)
+      backtrack(row + 1, cols, diag1, diag2)
+
+      <span class="code-comment">// Remove queen (backtrack)</span>
+      board[row][col] = '#'
+      cols.remove(col); diag1.remove(row−col); diag2.remove(row+col)
+
+  backtrack(0, {}, {}, {})
+  return solutions, solutions.length</code></pre>
+        </div>
+
+        <div class="complexity-card animate-on-scroll">
+          <h3>⚡ Complexity Analysis</h3>
+          <table class="complexity-table">
+            <thead><tr><th>Metric</th><th>Value</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Time Complexity</td><td><code>O(N!)</code></td><td>N choices row 1, N-1 row 2…</td></tr>
+              <tr><td>Space Complexity</td><td><code>O(N²)</code></td><td>Board + recursion stack</td></tr>
+              <tr><td>Conflict Check</td><td><code>O(1)</code></td><td>Set-based lookup</td></tr>
+              <tr><td>Pruning</td><td>Early exit</td><td>Cuts branches before full depth</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── STATS ── -->
+  <section class="section stats-section" id="stats">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-tag">Statistics</span>
+        <h2 class="section-title">Solutions by <span class="gradient-text">Board Size</span></h2>
+        <p class="section-desc">The number of valid configurations grows rapidly with N.</p>
+      </div>
+      <div class="stats-grid animate-on-scroll" id="statsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <div class="container">
+
+      <!-- Author Card -->
+      <div class="author-card">
+        <div class="author-avatar">SK</div>
+        <div class="author-info">
+          <div class="author-name">Sarthak Kumar Saini</div>
+          <div class="author-role">Developer &amp; Algorithm Enthusiast</div>
+        </div>
+        <div class="author-socials">
+          <!-- LinkedIn -->
+          <a href="https://www.linkedin.com/in/sarthak-kumar-saini3505/"
+             target="_blank" rel="noopener noreferrer"
+             class="social-link linkedin-link"
+             title="LinkedIn — Sarthak Kumar Saini">
+            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+          <!-- GitHub -->
+          <a href="https://github.com/Sarthaksaini03"
+             target="_blank" rel="noopener noreferrer"
+             class="social-link github-link"
+             title="GitHub — Sarthaksaini03">
+            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-content">
+        <div class="footer-logo">
+          <span class="logo-icon">♛</span>
+          <span>N-Queens Visualizer</span>
+        </div>
+        <p class="footer-desc">An interactive tool to learn and visualize the N-Queens backtracking algorithm. Built with Vanilla JS + ES Modules.</p>
+        <div class="footer-links">
+          <a href="#problem">Problem</a>
+          <a href="#solver">Solver</a>
+          <a href="#solutions">Solutions</a>
+          <a href="#algorithm">Algorithm</a>
+          <a href="#stats">Stats</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>Built with ♛ by <strong>Sarthak Kumar Saini</strong> for learning algorithms</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="src/js/app.js"></script>
+</body>
+</html>
